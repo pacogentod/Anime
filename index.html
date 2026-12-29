@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#030817">
+  <title>Frame by Frame — Stories & Comics List</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --paper: #030817;
+      --ink: #edf6ff;
+      --muted: #8da6c9;
+      --line: #172d52;
+      --orange: #59baff;
+      --green: #7edbd1;
+      --card: #091731;
+      --shadow: 0 18px 46px rgba(0, 86, 204, .2);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse 60% 34% at 2% 19%, rgba(0, 132, 255, .25), transparent 72%),
+        radial-gradient(ellipse 46% 28% at 77% 24%, rgba(22, 125, 255, .2), transparent 73%),
+        radial-gradient(ellipse 70% 35% at 48% 31%, rgba(19, 63, 158, .2), transparent 75%),
+        var(--paper);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      pointer-events: none;
+      opacity: .55;
+      background-image:
+        radial-gradient(1px 1px at 18px 26px, #d9f3ff 99%, transparent),
+        radial-gradient(1px 1px at 83px 112px, #8bcaff 99%, transparent),
+        radial-gradient(1.5px 1.5px at 153px 55px, #fff 99%, transparent),
+        radial-gradient(1px 1px at 202px 151px, #a5d9ff 99%, transparent);
+      background-size: 230px 190px;
+      mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, .8) 34%, transparent 82%);
+    }
+    button, input, select, textarea { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(240, 106, 69, .35);
+      outline-offset: 2px;
+    }
+    .app { position: relative; z-index: 1; min-height: 100vh; }
+    .topbar {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6.2%;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 254, 250, .74);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: inherit; }
+    .brand-mark {
+      width: 34px; height: 34px; display: grid; place-items: center;
+      border-radius: 11px; background: var(--orange); color: white; font-size: 19px;
+    }
+    .brand-name { font-family: Georgia, serif; font-size: 19px; letter-spacing: -.5px; }
+    .top-note { color: var(--muted); font-size: 12px; letter-spacing: .04em; }
+    .layout { max-width: 1240px; margin: 0 auto; padding: 45px 34px 70px; }
+    .intro {
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
+      margin-bottom: 36px;
+    }
+    .eyebrow { margin: 0 0 11px; color: var(--orange); font-size: 10px; font-weight: 750; letter-spacing: .17em; text-transform: uppercase; }
+    h1 { margin: 0; font: 500 clamp(34px, 4.5vw, 52px)/1.04 Georgia, "Times New Roman", serif; letter-spacing: -1.8px; }
+    .intro-copy { max-width: 430px; margin: 12px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .add-button {
+      flex: 0 0 auto; display: inline-flex; align-items: center; gap: 9px;
+      padding: 13px 17px; border: 0; border-radius: 8px; background: var(--ink);
+      color: white; cursor: pointer; font-weight: 650; transition: transform .18s, background .18s;
+    }
+    .add-button:hover { transform: translateY(-2px); background: #444139; }
+    .add-button span { font-size: 19px; line-height: 12px; font-weight: 400; }
+
+    .summary {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+      margin-bottom: 37px; overflow: hidden; border: 1px solid var(--line);
+      border-radius: 11px; background: var(--line);
+    }
+    .summary-item { min-height: 88px; display: flex; align-items: center; gap: 13px; padding: 17px 21px; background: var(--card); }
+    .summary-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #f8eee7; font-size: 17px; }
+    .summary-item:nth-child(2) .summary-icon { background: #eaf0e9; }
+    .summary-item:nth-child(3) .summary-icon { background: #f1edf7; }
+    .summary-label { color: var(--muted); font-size: 11px; }
+    .summary-value { margin-top: 3px; font: 500 22px Georgia, serif; }
+
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 20px; }
+    .section-title { margin: 0; font: 500 24px Georgia, serif; letter-spacing: -.4px; }
+    .toolbar { display: flex; align-items: center; gap: 11px; }
+    .search-wrap { position: relative; }
+    .search-icon { position: absolute; top: 50%; left: 12px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .search {
+      width: 205px; height: 39px; padding: 0 12px 0 35px; border: 1px solid var(--line);
+      border-radius: 7px; background: var(--card); color: var(--ink);
+    }
+    .filter-select {
+      height: 39px; padding: 0 30px 0 11px; border: 1px solid var(--line);
+      border-radius: 7px; background: var(--card); color: var(--ink); cursor: pointer;
+    }
+    .sort-select { height: 39px; padding: 0 28px 0 11px; border: 1px solid var(--line); border-radius: 7px; background: var(--card); color: var(--ink); cursor: pointer; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 21px; }
+    .tab {
+      padding: 8px 13px; border: 1px solid transparent; border-radius: 6px; background: transparent;
+      color: var(--muted); cursor: pointer; font-size: 12px; transition: .18s;
+    }
+    .tab:hover { color: var(--ink); }
+    .tab.active { border-color: var(--line); background: var(--card); color: var(--ink); font-weight: 650; }
+    .tab-count { margin-left: 5px; color: #aaa69d; font-size: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+    .card {
+      min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 10px;
+      background: var(--card); box-shadow: 0 2px 8px rgba(49, 43, 32, .025);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+    .poster {
+      position: relative; height: 186px; overflow: hidden; display: flex; align-items: flex-end;
+      padding: 16px; color: #fff; isolation: isolate;
+    }
+    .poster::before, .poster::after { content: ""; position: absolute; z-index: -1; }
+    .poster::before { width: 190px; height: 190px; right: -38px; top: -58px; border: 1px solid rgba(255,255,255,.35); border-radius: 50%; box-shadow: 0 0 0 17px rgba(255,255,255,.07), 0 0 0 38px rgba(255,255,255,.06); }
+    .poster::after { width: 130px; height: 130px; left: 45%; top: 20%; background: rgba(255,255,255,.13); transform: rotate(35deg); border-radius: 42% 58% 66% 34%; }
+    .poster-art { position: absolute; top: 16px; right: 17px; font-size: 61px; line-height: 1; opacity: .85; filter: drop-shadow(0 5px 12px rgba(0,0,0,.16)); }
+    .poster-title { position: relative; max-width: 75%; font: 600 24px/1.05 Georgia, serif; text-shadow: 0 2px 10px rgba(0,0,0,.18); }
+    .poster-subtitle { position: absolute; left: 17px; top: 16px; font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; opacity: .83; }
+    .poster-one { background: linear-gradient(145deg, #6e8c91, #a8b7a2 58%, #d6b59b); }
+    .poster-two { background: linear-gradient(145deg, #382f57, #836393 55%, #e49b8c); }
+    .poster-three { background: linear-gradient(145deg, #34483e, #829169 57%, #d4aa67); }
+    .poster-four { background: linear-gradient(145deg, #4e526b, #9a8da4 56%, #e1b8a5); }
+    .poster-five { background: linear-gradient(145deg, #3f6270, #8ab1af 55%, #e4c69a); }
+    .poster-six { background: linear-gradient(145deg, #965e43, #d79a67 56%, #f0d59c); }
+    .poster-seven { background: linear-gradient(145deg, #42577c, #728bb4 56%, #d3b9c5); }
+    .poster-eight { background: linear-gradient(145deg, #585d46, #a6a06c 56%, #e2bd8b); }
+    .card-body { padding: 14px 15px 13px; }
+    .card-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+    .kind { color: var(--orange); font-size: 9px; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+    .rating { color: #8f7b48; font-size: 11px; font-weight: 650; }
+    .card h3 { margin: 0; overflow: hidden; font: 500 18px Georgia, serif; letter-spacing: -.25px; text-overflow: ellipsis; white-space: nowrap; }
+    .year { margin: 5px 0 10px; color: #a09c93; font-size: 11px; }
+    .description { min-height: 51px; margin: 0; color: #79766f; font-size: 11px; line-height: 1.55; }
+    .card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 13px; padding-top: 11px; border-top: 1px solid #f0ede6; }
+    .status {
+      max-width: 145px; padding: 6px 8px; border: 0; border-radius: 5px;
+      background: #f3f0e8; color: #6f6a5f; cursor: pointer; font-size: 10px;
+    }
+    .status[data-status="Watching"], .status[data-status="Reading"] { background: #edf2eb; color: var(--green); }
+    .status[data-status="Completed"] { background: #f5ece7; color: #a15f48; }
+    .card-actions { display: flex; align-items: center; gap: 4px; }
+    .icon-button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #a39f96; cursor: pointer; }
+    .icon-button:hover { background: #f5f1e9; color: var(--ink); }
+    .icon-button.favorite.active { color: var(--orange); }
+    .empty { grid-column: 1/-1; padding: 60px 20px; text-align: center; border: 1px dashed #d8d2c6; border-radius: 10px; color: var(--muted); }
+    .empty strong { display: block; margin-bottom: 7px; color: var(--ink); font: 500 20px Georgia, serif; }
+    .empty button, .text-button { margin-top: 14px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 6px; background: #102447; color: #a9dfff; cursor: pointer; font-size: 11px; }
+    .empty button:hover, .text-button:hover { background: #15315a; }
+    .collection-actions { display: flex; justify-content: flex-end; margin: -8px 0 13px; }
+    .collection-actions .text-button { margin: 0; padding: 5px 8px; background: transparent; color: var(--muted); }
+    .active-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-right: auto; color: #9cb7d7; font-size: 10px; }
+    .active-filters[hidden] { display: none; }
+    .active-filter-text { color: #b9d5f3; }
+    .filter-reset { padding: 3px 6px; border: 0; background: transparent; color: #70c9ff; cursor: pointer; font-size: 10px; }
+    .filter-reset:hover { color: #b8e8ff; text-decoration: underline; }
+    .progress { margin: -5px 0 10px; color: #83cfff; font-size: 10px; font-variant-numeric: tabular-nums; }
+    .summary-value, .tab-count { font-variant-numeric: tabular-nums; }
+    dialog[open] { animation: dialog-enter .2s cubic-bezier(.2, .75, .25, 1) both; }
+    dialog[open]::backdrop { animation: backdrop-enter .2s ease-out both; }
+    @keyframes dialog-enter {
+      from { opacity: 0; transform: translateY(5px) scale(.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes backdrop-enter {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .footer { margin-top: 48px; color: #a09c93; text-align: center; font-size: 11px; }
+    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 4; padding: 12px 16px; border-radius: 8px; background: var(--ink); color: white; box-shadow: var(--shadow); opacity: 0; transform: translateY(8px); transition: .2s; pointer-events: none; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    dialog { width: min(500px, calc(100% - 28px)); max-height: calc(100vh - 28px); overflow-y: auto; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); box-shadow: 0 24px 90px rgba(31, 29, 25, .24); }
+    dialog::backdrop { background: rgba(35, 32, 27, .43); backdrop-filter: blur(3px); }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 20px 22px 15px; border-bottom: 1px solid var(--line); }
+    .modal-head h2 { margin: 0; font: 500 23px Georgia, serif; }
+    .close-button { width: 30px; height: 30px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; font-size: 20px; }
+    .form { display: grid; gap: 14px; padding: 20px 22px 22px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: grid; gap: 6px; color: #706d66; font-size: 11px; font-weight: 650; }
+    .field-help { color: var(--muted); font-size: 10px; font-weight: 400; line-height: 1.4; }
+    .field input, .field select, .field textarea { width: 100%; min-width: 0; padding: 10px 11px; border: 1px solid var(--line); border-radius: 6px; background: #fffefa; color: var(--ink); font-size: 13px; font-weight: 400; }
+    .field textarea { min-height: 70px; resize: vertical; }
+    .form-submit { justify-self: end; margin-top: 3px; padding: 11px 16px; border: 0; border-radius: 7px; background: var(--orange); color: white; cursor: pointer; font-weight: 650; }
+    .topbar {
+      border-color: rgba(91, 160, 237, .2);
+      background: rgba(3, 10, 29, .72);
+      backdrop-filter: blur(14px);
+    }
+    .brand-mark { background: linear-gradient(145deg, #6ad6ff, #328bff); color: #031127; box-shadow: 0 0 22px rgba(58, 165, 255, .3); }
+    .add-button { background: linear-gradient(115deg, #62d5ff, #4692ff); color: #031127; box-shadow: 0 5px 22px rgba(42, 146, 255, .2); }
+    .add-button:hover { background: linear-gradient(115deg, #8be2ff, #68aaff); }
+    .summary { border-color: rgba(72, 128, 201, .2); background: rgba(62, 123, 197, .2); }
+    .summary-icon { background: rgba(53, 142, 238, .16); color: #8dd7ff; }
+    .summary-item:nth-child(2) .summary-icon { background: rgba(37, 178, 178, .16); color: #8ce9df; }
+    .summary-item:nth-child(3) .summary-icon { background: rgba(117, 98, 230, .18); color: #c0b4ff; }
+    .tab.active { border-color: rgba(85, 172, 255, .3); background: #102447; color: #e8f5ff; }
+    .tab-count { color: #718aad; }
+    .card { border-color: rgba(76, 130, 200, .2); background: rgba(7, 20, 43, .92); }
+    .card:hover { border-color: rgba(91, 183, 255, .4); }
+    .card[data-status="Completed"] {
+      border-color: rgba(110, 197, 255, .38);
+      box-shadow: 0 0 0 1px rgba(110, 197, 255, .06), 0 8px 25px rgba(49, 131, 221, .09);
+    }
+    .card[data-status="Completed"]:hover {
+      border-color: rgba(135, 211, 255, .55);
+      box-shadow: 0 0 0 1px rgba(110, 197, 255, .1), 0 12px 32px rgba(49, 131, 221, .16);
+    }
+    .poster-one { background: radial-gradient(ellipse at 80% 28%, rgba(112, 222, 255, .8), transparent 31%), linear-gradient(145deg, #071b48, #126dc2 58%, #69d5ff); }
+    .poster-two { background: repeating-linear-gradient(135deg, transparent 0 23px, rgba(183, 220, 255, .09) 24px 26px), linear-gradient(145deg, #090f39, #344ea6 55%, #52b8f4); }
+    .poster-three { background: radial-gradient(circle at 18% 20%, #e9fbff 0 1px, transparent 2px), radial-gradient(circle at 72% 35%, #a7edff 0 1px, transparent 2px), radial-gradient(ellipse at 70% 78%, rgba(57, 224, 226, .65), transparent 34%), linear-gradient(145deg, #071a3d, #0879b5 57%, #56d5dc); background-size: auto, auto, auto, auto; }
+    .poster-four { background: linear-gradient(135deg, transparent 0 48%, rgba(135, 188, 255, .2) 48.2% 49%, transparent 49.2%), linear-gradient(145deg, #101747 0 45%, #395eb4 45.5% 75%, #7ab9ef); }
+    .poster-five { background: radial-gradient(circle, rgba(185, 242, 255, .45) 1px, transparent 1.6px), linear-gradient(145deg, #061e3c, #087da8 55%, #77d9ef); background-size: 17px 17px, auto; }
+    .poster-six { background: repeating-conic-gradient(from 10deg at 76% 34%, rgba(127, 189, 255, .14) 0 7deg, transparent 7deg 19deg), linear-gradient(145deg, #10113d, #3e55b5 56%, #7dc9ff); }
+    .poster-seven { background: linear-gradient(0deg, rgba(8, 24, 69, .45) 0 1px, transparent 1px 25%), linear-gradient(145deg, #071b50, #286dbd 56%, #9bc9ff); background-size: auto, auto; }
+    .poster-eight { background: radial-gradient(ellipse at 50% 100%, rgba(109, 232, 224, .75), transparent 29%), linear-gradient(180deg, #071a37 0 48%, #176b91 78%, #69c9d6); }
+    .poster-one::before { width: 190px; height: 190px; right: -22px; top: -42px; border-radius: 50%; transform: rotate(-24deg); }
+    .poster-one::after { width: 145px; height: 145px; left: auto; right: 5%; top: 9%; border-radius: 50%; background: radial-gradient(circle at 33% 30%, rgba(255,255,255,.34), rgba(255,255,255,.05) 62%, transparent 64%); }
+    .poster-two::before { width: 240px; height: 74px; right: -36px; top: 37%; border-radius: 0; transform: rotate(-34deg); }
+    .poster-two::after { width: 155px; height: 155px; left: 55%; top: 9%; border-radius: 50%; background: rgba(207, 233, 255, .14); }
+    .poster-three::before { width: 205px; height: 205px; right: -24px; top: -35px; border-radius: 50% 50% 42% 58%; border-style: dashed; transform: rotate(22deg); }
+    .poster-three::after { width: 88px; height: 88px; left: 56%; top: 25%; border-radius: 50%; background: radial-gradient(circle, rgba(220,255,255,.26) 0 2px, transparent 3px); background-size: 12px 12px; }
+    .poster-four::before { width: 178px; height: 178px; right: -28px; top: -23px; border-radius: 50% 50% 12% 50%; transform: rotate(45deg); }
+    .poster-four::after { width: 120%; height: 12px; left: -10%; top: 58%; border-radius: 0; transform: rotate(-23deg); background: rgba(224, 241, 255, .16); }
+    .poster-five::before { width: 170px; height: 170px; right: -15px; top: -22px; border-radius: 50%; border-style: dotted; }
+    .poster-five::after { width: 88px; height: 88px; left: 54%; top: 23%; border-radius: 50%; background: radial-gradient(circle, rgba(231,255,255,.4) 0 1px, transparent 2px); background-size: 11px 11px; }
+    .poster-six::before { width: 125px; height: 125px; right: 12%; top: 13%; border-radius: 18px; transform: rotate(45deg); box-shadow: 0 0 0 12px rgba(255,255,255,.06), 0 0 0 25px rgba(255,255,255,.05); }
+    .poster-six::after { width: 96px; height: 96px; left: 55%; top: 22%; border-radius: 50%; background: rgba(176, 222, 255, .17); }
+    .poster-seven::before { width: 205px; height: 205px; right: -19px; top: -64px; border: 0; border-radius: 50%; background: repeating-conic-gradient(from 6deg, rgba(231,246,255,.16) 0 3deg, transparent 3deg 16deg); }
+    .poster-seven::after { width: 85px; height: 85px; left: 59%; top: 19%; border-radius: 50%; background: #b8e8ff; box-shadow: 0 0 28px rgba(126, 203, 255, .5); }
+    .poster-eight::before { width: 220px; height: 105px; right: -25px; top: 35%; border-radius: 50% 50% 0 0; border-bottom: 0; }
+    .poster-eight::after { width: 170px; height: 170px; left: 53%; top: 11%; border: 1px solid rgba(255,255,255,.25); border-radius: 50%; background: transparent; box-shadow: 0 0 0 13px rgba(255,255,255,.05); }
+    .poster-scrim {
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(2, 8, 26, .38), transparent 48%), linear-gradient(0deg, rgba(2, 8, 26, .55), transparent 54%);
+    }
+    .poster-art, .poster-subtitle, .poster-title { z-index: 1; }
+    .rating { color: #a7ddff; }
+    .year { color: #7c94b5; }
+    .description {
+      display: -webkit-box;
+      height: 51px;
+      min-height: 51px;
+      overflow: hidden;
+      color: #a5b8d3;
+      line-height: 1.55;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+    }
+    .card-bottom { border-top-color: rgba(109, 155, 211, .15); }
+    .status { background: #102447; color: #abc0dc; }
+    .status[data-status="Watching"], .status[data-status="Reading"] { background: #103641; color: #91e4dc; }
+    .status[data-status="Completed"] { background: #18304d; color: #a4d2ff; }
+    .icon-button { color: #7892b6; }
+    .icon-button:hover { background: #112747; color: #e9f6ff; }
+    .icon-button.favorite.active { color: #66caff; }
+    .empty { border-color: #29436a; color: var(--muted); }
+    .empty strong { color: var(--ink); }
+    .footer { color: #718aad; }
+    .toast { background: #dff4ff; color: #07162f; }
+    dialog { border-color: #23416b; background: #091731; color: var(--ink); box-shadow: 0 24px 90px rgba(0, 5, 20, .72); }
+    dialog::backdrop { background: rgba(0, 5, 19, .76); backdrop-filter: blur(5px); }
+    .modal-head { border-bottom-color: var(--line); }
+    .close-button { color: #9ab1ce; }
+    .field { color: #a9bfdb; }
+    .field input, .field select, .field textarea, .search, .filter-select {
+      border-color: #1d3963;
+      background: #071329;
+      color: #edf6ff;
+    }
+    .sort-select { border-color: #1d3963; background: #071329; color: #edf6ff; }
+    .search::placeholder, .field input::placeholder, .field textarea::placeholder { color: #7187a6; }
+    .form-submit { background: linear-gradient(115deg, #62d5ff, #4692ff); color: #031127; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline-color: rgba(97, 197, 255, .55);
+    }
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .poster { height: 175px; }
+    }
+    @media (max-width: 700px) {
+      .topbar { height: 64px; padding: 0 20px; }
+      .top-note { display: none; }
+      .layout { padding: 34px 20px 50px; }
+      .intro { align-items: flex-start; }
+      .intro-copy { max-width: 370px; }
+      .add-button { padding: 11px 13px; font-size: 12px; }
+      .summary { margin-bottom: 30px; }
+      .summary-item { padding: 13px 10px; gap: 8px; }
+      .summary-icon { width: 32px; height: 32px; font-size: 14px; }
+      .summary-value { font-size: 19px; }
+      .section-head { align-items: flex-start; flex-direction: column; }
+      .toolbar { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 8px; }
+      .search-wrap { grid-column: 1 / -1; }
+      .search, .filter-select, .sort-select { width: 100%; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+      .poster { height: 165px; }
+      .poster-title { font-size: 21px; }
+      .card-body { padding: 12px; }
+    }
+    @media (max-width: 430px) {
+      .layout { padding: 28px 15px 42px; }
+      .intro { gap: 10px; }
+      h1 { font-size: 37px; }
+      .intro-copy { font-size: 12px; }
+      .intro .add-button { width: 39px; height: 39px; justify-content: center; padding: 0; overflow: hidden; font-size: 0; }
+      .intro .add-button span { font-size: 23px; }
+      .summary-item { min-height: 77px; flex-direction: column; align-items: flex-start; gap: 5px; padding: 10px; }
+      .summary-icon { display: none; }
+      .summary-value { font-size: 18px; }
+      .tabs { flex-wrap: nowrap; gap: 2px; overflow-x: auto; }
+      .tab { padding: 8px 9px; white-space: nowrap; }
+      .grid { gap: 10px; }
+      .poster { height: 137px; padding: 12px; }
+      .poster-title { font-size: 19px; }
+      .poster-art { top: 20px; right: 12px; font-size: 47px; }
+      .poster-subtitle { left: 12px; top: 12px; font-size: 8px; }
+      .card-body { padding: 10px; }
+      .card h3 { font-size: 16px; }
+      .description { height: 46.5px; min-height: 46.5px; font-size: 10px; }
+      .card-bottom { flex-wrap: wrap; gap: 4px; }
+      .card-bottom .status { flex: 1 1 100%; width: 100%; max-width: none; padding: 6px; font-size: 9px; }
+      .card-actions { width: 100%; justify-content: flex-end; gap: 3px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Frame by Frame home">
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span class="brand-name">frame by frame</span>
+      </a>
+      <span class="top-note">A little home for your next story</span>
+    </header>
+
+    <main class="layout">
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Your personal watchlist</p>
+          <h1 id="page-title">Stories to get<br>lost in.</h1>
+          <p class="intro-copy">Keep the anime, manga, manhwa, manhua, and komik you want to watch or read, all in one thoughtful little shelf.</p>
+        </div>
+        <button class="add-button" id="open-form" type="button"><span aria-hidden="true">+</span> Add a story</button>
+      </section>
+
+      <section class="summary" aria-label="Your collection summary">
+        <div class="summary-item"><span class="summary-icon" aria-hidden="true">▤</span><div><div class="summary-label">On your shelf</div><div class="summary-value" id="total-count">0</div></div></div>
+        <div class="summary-item"><span class="summary-icon" aria-hidden="true">◷</span><div><div class="summary-label">Still to discover</div><div class="summary-value" id="planned-count">0</div></div></div>
+        <div class="summary-item"><span class="summary-icon" aria-hidden="true">♡</span><div><div class="summary-label">Your favorites</div><div class="summary-value" id="favorite-count">0</div></div></div>
+      </section>
+
+      <section aria-labelledby="shelf-title">
+        <div class="section-head">
+          <h2 class="section-title" id="shelf-title">Your collection</h2>
+          <div class="toolbar">
+            <label class="search-wrap">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input class="search" id="search" type="search" placeholder="Find a story..." aria-label="Search your collection">
+            </label>
+            <label>
+              <span class="sr-only" hidden>Filter by status</span>
+              <select class="filter-select" id="status-filter" aria-label="Filter by status">
+                <option value="all">Any status</option>
+                <option value="Planned">Planned</option>
+                <option value="Watching">Watching</option>
+                <option value="Reading">Reading</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </label>
+            <label>
+              <span class="sr-only" hidden>Sort collection</span>
+              <select class="sort-select" id="sort-order" aria-label="Sort collection">
+                <option value="default">Default / Newest</option>
+                <option value="rating">Highest rating</option>
+                <option value="year">Newest year</option>
+                <option value="title">Title A–Z</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <nav class="tabs" aria-label="Filter collection by type">
+          <button class="tab active" data-filter="all" type="button" aria-pressed="true">Everything <span class="tab-count" id="count-all">0</span></button>
+          <button class="tab" data-filter="Anime" type="button" aria-pressed="false">Anime <span class="tab-count" id="count-anime">0</span></button>
+          <button class="tab" data-filter="Manga" type="button" aria-pressed="false">Manga <span class="tab-count" id="count-manga">0</span></button>
+          <button class="tab" data-filter="Manhwa" type="button" aria-pressed="false">Manhwa <span class="tab-count" id="count-manhwa">0</span></button>
+          <button class="tab" data-filter="Manhua" type="button" aria-pressed="false">Manhua <span class="tab-count" id="count-manhua">0</span></button>
+          <button class="tab" data-filter="Komik" type="button" aria-pressed="false">Komik <span class="tab-count" id="count-komik">0</span></button>
+          <button class="tab" data-filter="favorites" type="button" aria-pressed="false">Favorites <span class="tab-count" id="count-favorites">0</span></button>
+        </nav>
+        <div class="collection-actions">
+          <div class="active-filters" id="active-filters" aria-live="polite" hidden>
+            <span>Filtered by</span>
+            <span class="active-filter-text" id="active-filter-text"></span>
+            <button class="filter-reset" id="clear-active-filters" type="button">Reset filters</button>
+          </div>
+          <button class="text-button" id="reset-list" type="button">Reset starter list</button>
+        </div>
+        <div class="grid" id="collection" aria-live="polite"></div>
+      </section>
+      <footer class="footer">Made for the stories that stay with you.</footer>
+    </main>
+  </div>
+
+  <dialog id="story-dialog" aria-labelledby="dialog-title">
+    <div class="modal-head">
+      <h2 id="dialog-title">Add to your shelf</h2>
+      <button class="close-button" id="close-form" type="button" aria-label="Close form">×</button>
+    </div>
+    <form class="form" id="story-form">
+      <label class="field">Title<input name="title" required maxlength="70" placeholder="e.g. A Silent Voice"></label>
+      <div class="form-row">
+        <label class="field">Type<select name="type"><option>Anime</option><option>Manga</option><option>Manhwa</option><option>Manhua</option><option>Komik</option></select></label>
+        <label class="field">Status<select name="status" id="story-status"></select><span class="field-help" id="status-help"></span></label>
+      </div>
+      <div class="form-row">
+        <label class="field">Year<input name="year" type="number" min="1900" max="2099" placeholder="2024"></label>
+        <label class="field">Rating<input name="rating" type="number" min="1" max="10" step="0.1" placeholder="8.5"></label>
+      </div>
+      <div class="form-row">
+        <label class="field">Poster style<select name="poster">
+          <option value="auto">Auto-pick</option>
+          <option value="poster-one">Orbit</option>
+          <option value="poster-two">Diagonal glow</option>
+          <option value="poster-three">Star cluster</option>
+          <option value="poster-four">Shards</option>
+          <option value="poster-five">Dotted sky</option>
+          <option value="poster-six">Prism</option>
+          <option value="poster-seven">Solar rays</option>
+          <option value="poster-eight">Horizon</option>
+        </select></label>
+        <label class="field">Poster icon<select name="art">
+          <option value="✧">✧ Star</option>
+          <option value="✦">✦ Spark</option>
+          <option value="❋">❋ Bloom</option>
+          <option value="♡">♡ Heart</option>
+          <option value="☼">☼ Sun</option>
+          <option value="◒">◒ Moon</option>
+          <option value="❀">❀ Flower</option>
+          <option value="☆">☆ Star outline</option>
+          <option value="☾">☾ Crescent</option>
+          <option value="✿">✿ Blossom</option>
+        </select></label>
+      </div>
+      <label class="field">Poster subtitle (optional)<input name="subtitle" maxlength="50" placeholder="A short line for the poster"></label>
+      <div>
+        <div class="form-row">
+          <label class="field">Progress now<input name="progress" type="number" min="0" step="1" placeholder="e.g. 4"></label>
+          <label class="field">Total (optional)<input name="progressTotal" type="number" min="0" step="1" placeholder="e.g. 12"></label>
+        </div>
+        <span class="field-help">Episodes for anime; chapters for reading formats.</span>
+      </div>
+      <label class="field">A note about it<textarea name="description" maxlength="180" placeholder="What made you add this one?"></textarea></label>
+      <button class="form-submit" id="submit-story" type="submit">Add story</button>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const posterTemplates = ["poster-one", "poster-two", "poster-three", "poster-four", "poster-five", "poster-six", "poster-seven", "poster-eight"];
+    const starterStories = [
+      { id: "s1", title: "Frieren: Beyond Journey's End", type: "Anime", status: "Watching", year: "2023", rating: "9.4", description: "An elf mage retraces an old journey and discovers what it means to truly know someone.", art: "✧", subtitle: "A journey after the end", poster: "poster-one", favorite: true },
+      { id: "s2", title: "Violet Evergarden", type: "Anime", status: "Planned", year: "2018", rating: "8.9", description: "A former soldier learns to understand love by writing letters for other people.", art: "✿", subtitle: "Words from the heart", poster: "poster-two", favorite: false },
+      { id: "s3", title: "The Apothecary Diaries", type: "Anime", status: "Planned", year: "2023", rating: "8.8", description: "A sharp-witted apothecary untangles palace mysteries one curious clue at a time.", art: "❋", subtitle: "Secrets in the palace", poster: "poster-three", favorite: true },
+      { id: "s4", title: "A Sign of Affection", type: "Manga", status: "Reading", year: "2019", rating: "8.7", description: "A gentle, bright romance opens up a new world through sign language and travel.", art: "♡", subtitle: "A world of new words", poster: "poster-four", favorite: false },
+      { id: "s5", title: "Skip and Loafer", type: "Anime", status: "Planned", year: "2023", rating: "8.1", description: "A big-hearted country girl finds her rhythm in the delightful chaos of city school.", art: "☼", subtitle: "Find your own pace", poster: "poster-five", favorite: false },
+      { id: "s6", title: "Witch Hat Atelier", type: "Manga", status: "Planned", year: "2016", rating: "9.2", description: "A girl with a dream of magic discovers that spells are drawn, not simply born.", art: "✧", subtitle: "Magic is in the details", poster: "poster-six", favorite: true },
+      { id: "s7", title: "Blue Period", type: "Manga", status: "Completed", year: "2017", rating: "8.5", description: "A high-achieving student finds a reason to live in the messy, moving world of art.", art: "◒", subtitle: "The color of becoming", poster: "poster-seven", favorite: false },
+      { id: "s8", title: "Natsume's Book of Friends", type: "Anime", status: "Planned", year: "2008", rating: "8.6", description: "A lonely boy who can see spirits begins returning the names his grandmother collected.", art: "❀", subtitle: "Small kindnesses", poster: "poster-eight", favorite: false }
+    ];
+
+    const storageKey = "frame-by-frame-stories";
+    let stories;
+    try {
+      const saved = localStorage.getItem(storageKey);
+      stories = saved ? JSON.parse(saved) : starterStories;
+      if (!Array.isArray(stories)) throw new Error("Saved collection is not a list.");
+    } catch (error) {
+      console.error("Unable to load the saved collection; using the starter list.", error);
+      stories = starterStories;
+    }
+    const usedPosters = new Set();
+    stories = stories.map((story, index) => {
+      const template = posterTemplates.includes(story.poster) && !usedPosters.has(story.poster)
+        ? story.poster
+        : posterTemplates.find((poster) => !usedPosters.has(poster)) || posterTemplates[index % posterTemplates.length];
+      usedPosters.add(template);
+      const activeStatus = story.type === "Anime" ? "Watching" : "Reading";
+      const savedStatus = story.status === "Watching" || story.status === "Reading" ? activeStatus : story.status;
+      const cleanStatus = savedStatus === "Planned" || savedStatus === "Completed" || savedStatus === activeStatus
+        ? savedStatus
+        : "Planned";
+      return { ...story, poster: template, status: cleanStatus };
+    });
+
+    let activeFilter = "all";
+    const collection = document.getElementById("collection");
+    const searchInput = document.getElementById("search");
+    const statusFilter = document.getElementById("status-filter");
+    const sortOrder = document.getElementById("sort-order");
+    const activeFilters = document.getElementById("active-filters");
+    const activeFilterText = document.getElementById("active-filter-text");
+    const dialog = document.getElementById("story-dialog");
+    const toast = document.getElementById("toast");
+    const storyForm = document.getElementById("story-form");
+    const typeField = storyForm.elements.namedItem("type");
+    const statusField = storyForm.elements.namedItem("status");
+    const statusHelp = document.getElementById("status-help");
+    const progressField = storyForm.elements.namedItem("progress");
+    const progressTotalField = storyForm.elements.namedItem("progressTotal");
+    let toastTimer;
+    let editingStoryId = null;
+    const safe = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+
+    function save() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(stories));
+      } catch (error) {
+        showToast("Couldn't save changes in this browser.");
+      }
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    function setActiveFilter(filter) {
+      activeFilter = filter;
+      document.querySelectorAll(".tab").forEach((tab) => {
+        const selected = tab.dataset.filter === filter;
+        tab.classList.toggle("active", selected);
+        tab.setAttribute("aria-pressed", String(selected));
+      });
+    }
+
+    function resetFilters() {
+      searchInput.value = "";
+      statusFilter.value = "all";
+      sortOrder.value = "default";
+      setActiveFilter("all");
+      render();
+    }
+
+    function setStatusOptions(type, preferredStatus) {
+      const activeStatus = type === "Anime" ? "Watching" : "Reading";
+      statusField.innerHTML = `<option value="Planned">Planned</option><option value="${activeStatus}">${activeStatus}</option><option value="Completed">Completed</option>`;
+      const selectedStatus = preferredStatus === "Watching" || preferredStatus === "Reading"
+        ? activeStatus
+        : preferredStatus || "Planned";
+      statusField.value = selectedStatus;
+      statusHelp.textContent = type === "Anime"
+        ? "In-progress anime uses Watching."
+        : `${type} in progress uses Reading.`;
+    }
+
+    function choosePoster(excludingId) {
+      const remaining = stories.filter((story) => story.id !== excludingId);
+      return posterTemplates.reduce((best, template) => {
+        const templateCount = remaining.filter((story) => story.poster === template).length;
+        const bestCount = remaining.filter((story) => story.poster === best).length;
+        return templateCount < bestCount ? template : best;
+      }, posterTemplates[0]);
+    }
+
+    function openStoryForm(story) {
+      storyForm.reset();
+      editingStoryId = story ? story.id : null;
+      typeField.value = story ? story.type : "Anime";
+      setStatusOptions(typeField.value, story ? story.status : "Planned");
+      storyForm.elements.namedItem("title").value = story ? story.title : "";
+      storyForm.elements.namedItem("year").value = story ? story.year || "" : "";
+      storyForm.elements.namedItem("rating").value = story ? story.rating || "" : "";
+      storyForm.elements.namedItem("description").value = story ? story.description || "" : "";
+      storyForm.elements.namedItem("poster").value = story ? story.poster || "auto" : "auto";
+      storyForm.elements.namedItem("art").value = story ? story.art || (story.type === "Anime" ? "✧" : "❋") : "✧";
+      storyForm.elements.namedItem("subtitle").value = story ? story.subtitle || "" : "";
+      storyForm.elements.namedItem("progress").value = story ? story.progress ?? "" : "";
+      storyForm.elements.namedItem("progressTotal").value = story ? story.progressTotal ?? "" : "";
+      document.getElementById("dialog-title").textContent = story ? "Edit story" : "Add to your shelf";
+      document.getElementById("submit-story").textContent = story ? "Save changes" : "Add story";
+      dialog.showModal();
+      storyForm.elements.namedItem("title").focus();
+    }
+
+    function render() {
+      const query = searchInput.value.trim().toLowerCase();
+      const status = statusFilter.value;
+      const filtered = stories.filter((story) => {
+        const matchesType = activeFilter === "all" || (activeFilter === "favorites" ? story.favorite : story.type === activeFilter);
+        const matchesStatus = status === "all" || story.status === status;
+        const matchesSearch = `${story.title} ${story.type} ${story.description}`.toLowerCase().includes(query);
+        return matchesType && matchesStatus && matchesSearch;
+      });
+      if (sortOrder.value === "rating") {
+        filtered.sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
+      } else if (sortOrder.value === "year") {
+        filtered.sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0));
+      } else if (sortOrder.value === "title") {
+        filtered.sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: "base" }));
+      }
+      document.getElementById("total-count").textContent = stories.length;
+      document.getElementById("planned-count").textContent = stories.filter((story) => story.status === "Planned").length;
+      document.getElementById("favorite-count").textContent = stories.filter((story) => story.favorite).length;
+      document.getElementById("count-all").textContent = stories.length;
+      document.getElementById("count-anime").textContent = stories.filter((story) => story.type === "Anime").length;
+      document.getElementById("count-manga").textContent = stories.filter((story) => story.type === "Manga").length;
+      document.getElementById("count-manhwa").textContent = stories.filter((story) => story.type === "Manhwa").length;
+      document.getElementById("count-manhua").textContent = stories.filter((story) => story.type === "Manhua").length;
+      document.getElementById("count-komik").textContent = stories.filter((story) => story.type === "Komik").length;
+      document.getElementById("count-favorites").textContent = stories.filter((story) => story.favorite).length;
+
+      const activeLabels = [];
+      if (query) activeLabels.push(`Search: “${searchInput.value.trim()}”`);
+      if (status !== "all") activeLabels.push(`Status: ${status}`);
+      if (activeFilter !== "all") activeLabels.push(`Category: ${activeFilter === "favorites" ? "Favorites" : activeFilter}`);
+      const sortLabels = { rating: "Highest rating", year: "Newest year", title: "Title A–Z" };
+      if (sortOrder.value !== "default") activeLabels.push(`Sort: ${sortLabels[sortOrder.value]}`);
+      activeFilters.hidden = activeLabels.length === 0;
+      activeFilterText.textContent = activeLabels.join(" · ");
+
+      if (!filtered.length) {
+        collection.innerHTML = '<div class="empty"><strong>No stories found</strong>Try another search or clear your filters.<br><button type="button" data-action="reset-filters">Clear search and filters</button></div>';
+        return;
+      }
+      collection.innerHTML = filtered.map((story) => {
+        const poster = story.poster || "poster-one";
+        const art = story.art || (story.type === "Anime" ? "✧" : "❋");
+        const progressLabel = story.type === "Anime" ? "Episode" : "Chapter";
+        const hasProgress = story.progress !== "" && story.progress != null;
+        const progress = hasProgress
+          ? `<p class="progress">${progressLabel} ${safe(story.progress)}${story.progressTotal !== "" && story.progressTotal != null ? ` / ${safe(story.progressTotal)}` : ""}</p>`
+          : "";
+        const options = story.type === "Anime"
+          ? ["Planned", "Watching", "Completed"]
+          : ["Planned", "Reading", "Completed"];
+        return `<article class="card" data-status="${safe(story.status)}">
+          <div class="poster ${safe(poster)}">
+            <span class="poster-scrim" aria-hidden="true"></span>
+            <span class="poster-subtitle">${safe(story.subtitle || story.type + " • a story to discover")}</span>
+            <span class="poster-art" aria-hidden="true">${safe(art)}</span>
+            <span class="poster-title">${safe(story.title)}</span>
+          </div>
+          <div class="card-body">
+            <div class="card-meta"><span class="kind">${safe(story.type)}</span><span class="rating">★ ${safe(story.rating || "—")}</span></div>
+            <h3 title="${safe(story.title)}">${safe(story.title)}</h3>
+            <p class="year">${safe(story.year || "Year unknown")}</p>
+            ${progress}
+            <p class="description">${safe(story.description || "A story waiting to be discovered.")}</p>
+            <div class="card-bottom">
+              <select class="status" data-status="${safe(story.status)}" data-action="status" data-id="${safe(story.id)}" aria-label="Update status for ${safe(story.title)}">
+                ${options.map((option) => `<option${story.status === option ? " selected" : ""}>${option}</option>`).join("")}
+              </select>
+              <div class="card-actions">
+                <button class="icon-button favorite${story.favorite ? " active" : ""}" data-action="favorite" data-id="${safe(story.id)}" type="button" aria-label="${story.favorite ? "Remove from" : "Add to"} favorites" aria-pressed="${Boolean(story.favorite)}">♥</button>
+                <button class="icon-button" data-action="edit" data-id="${safe(story.id)}" type="button" aria-label="Edit ${safe(story.title)}" title="Edit">✎</button>
+                <button class="icon-button" data-action="delete" data-id="${safe(story.id)}" type="button" aria-label="Remove ${safe(story.title)}" title="Remove">×</button>
+              </div>
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+    }
+
+    document.querySelector(".tabs").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-filter]");
+      if (!button) return;
+      setActiveFilter(button.dataset.filter);
+      render();
+    });
+    searchInput.addEventListener("input", render);
+    statusFilter.addEventListener("change", render);
+    sortOrder.addEventListener("change", render);
+    document.getElementById("clear-active-filters").addEventListener("click", resetFilters);
+    typeField.addEventListener("change", () => {
+      setStatusOptions(typeField.value, statusField.value);
+    });
+    progressField.addEventListener("input", () => progressField.setCustomValidity(""));
+    progressTotalField.addEventListener("input", () => progressField.setCustomValidity(""));
+    collection.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-action]");
+      if (!button) return;
+      if (button.dataset.action === "reset-filters") {
+        resetFilters();
+        return;
+      }
+      const story = stories.find((item) => item.id === button.dataset.id);
+      if (!story) return;
+      if (button.dataset.action === "favorite") {
+        story.favorite = !story.favorite;
+        save();
+        render();
+        showToast(story.favorite ? "Added to your favorites." : "Removed from your favorites.");
+      } else if (button.dataset.action === "edit") {
+        openStoryForm(story);
+      } else if (button.dataset.action === "delete") {
+        stories = stories.filter((item) => item.id !== story.id);
+        save();
+        render();
+        showToast("Story removed from your shelf.");
+      }
+    });
+    collection.addEventListener("change", (event) => {
+      if (event.target.dataset.action !== "status") return;
+      const story = stories.find((item) => item.id === event.target.dataset.id);
+      if (!story) return;
+      story.status = event.target.value;
+      save();
+      render();
+      showToast("Progress updated.");
+    });
+
+    document.getElementById("open-form").addEventListener("click", () => openStoryForm(null));
+    document.getElementById("close-form").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    document.getElementById("reset-list").addEventListener("click", () => {
+      if (!window.confirm("Replace your collection with the original starter list?")) return;
+      stories = starterStories.map((story) => ({ ...story }));
+      save();
+      searchInput.value = "";
+      statusFilter.value = "all";
+      sortOrder.value = "default";
+      setActiveFilter("all");
+      render();
+      showToast("Starter list restored.");
+    });
+    storyForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const data = new FormData(form);
+      const type = data.get("type");
+      const status = data.get("status");
+      const currentProgress = data.get("progress");
+      const totalProgress = data.get("progressTotal");
+      if (currentProgress !== "" && totalProgress !== "" && Number(currentProgress) > Number(totalProgress)) {
+        progressField.setCustomValidity("Current progress can't exceed the total.");
+        progressField.reportValidity();
+        return;
+      }
+      const previousIndex = stories.findIndex((story) => story.id === editingStoryId);
+      const previousStory = previousIndex >= 0 ? stories[previousIndex] : null;
+      const posterChoice = data.get("poster");
+      const story = {
+        ...(previousStory || {}),
+        id: editingStoryId || `custom-${Date.now()}`,
+        title: data.get("title").trim(),
+        type,
+        status,
+        year: data.get("year") || "",
+        rating: data.get("rating") || "",
+        description: data.get("description").trim(),
+        art: data.get("art"),
+        subtitle: data.get("subtitle").trim(),
+        poster: posterChoice === "auto" ? choosePoster(editingStoryId) : posterChoice,
+        progress: currentProgress,
+        progressTotal: totalProgress,
+        favorite: previousStory ? previousStory.favorite : false,
+        custom: previousStory ? previousStory.custom : true
+      };
+      if (previousIndex >= 0) {
+        stories[previousIndex] = story;
+      } else {
+        stories.unshift(story);
+      }
+      save();
+      form.reset();
+      dialog.close();
+      editingStoryId = null;
+      searchInput.value = "";
+      statusFilter.value = "all";
+      sortOrder.value = "default";
+      setActiveFilter("all");
+      render();
+      showToast(previousStory ? "Story updated." : "Added to your shelf.");
+    });
+
+    render();
+  </script>
+</body>
+</html>
